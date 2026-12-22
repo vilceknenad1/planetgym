@@ -37,9 +37,8 @@
 @media(max-width:620px){.hxh{padding:16px 18px}.hxc{padding:11px 18px;font-size:15px}.hxt1{font-size:19vw}.hxa{width:100%;display:grid;grid-template-columns:1fr}.hxa a{justify-content:center;min-height:52px}.hxf{grid-template-columns:1fr 1fr auto;gap:12px 14px}.hxbar{grid-column:1/-1;grid-row:1}.hxloc i{display:none}}
 @media(prefers-reduced-motion:reduce){.hxi{display:none}.hxt1 .r>span,.hxk,.hxr,.hxf{transform:none!important;opacity:1!important;animation:none!important}}
 </style></head><body><div class="hx" data-hx>
-  <video class="hxv" autoplay muted loop playsinline preload="auto" poster="../img/hero2-poster.jpg" aria-hidden="true">
-    <source media="(max-width: 760px)" src="../img/hero4-mobile.mp4" type="video/mp4">
-    <source src="../img/hero4-1080.mp4" type="video/mp4">
+  <video class="hxv" autoplay muted loop playsinline preload="auto" poster="../img/hero5-poster.jpg" aria-hidden="true">
+    <source media="(max-width: 760px)" src="../img/hero5-mobile.mp4" type="video/mp4"><source src="../img/hero5-1080.mp4" type="video/mp4">
   </video>
   <div class="hxs"></div>
   <div class="hxi" aria-hidden="true">
@@ -69,16 +68,20 @@
   </div>
 </div>
 <script>// kadrovi videa: lokacija i trajanje (s), redom kako su montirani
-var HXS = [['b',1.5],['k',1.6],['b',1.6],['k',1.5],['b',1.5],['k',1.5333],['b',1.5],['k',1.5],['b',1.3333],['k',1.4],['k',1.3],['k',1.5]];
-function hxInit(root) {
+var HXS_DEF = [['b',1.5],['k',1.6],['b',1.6],['k',1.5],['b',1.5],['k',1.5333],['b',1.5],['k',1.5],['b',1.3333],['k',1.4],['k',1.3],['k',1.5]];
+function hxInit(root, shots) {
+  var HXS = shots || HXS_DEF;
   if (!root || root.__hx) return; root.__hx = 1;
   var v = root.querySelector('.hxv'), bar = root.querySelector('.hxbar'), pp = root.querySelector('[data-pp]');
   var locs = root.querySelectorAll('[data-loc]'), st = [], acc = 0;
   HXS.forEach(function (s) { st.push([acc, s[1], s[0]]); acc += s[1]; var e = document.createElement('span'); e.className = s[0]; e.innerHTML = '<i></i>'; bar.appendChild(e); });
+  // bez podataka o kadrovima: jedna traka za ceo video, oba kluba upaljena
+  if (!HXS.length) { var one = document.createElement('span'); one.innerHTML = '<i></i>'; bar.appendChild(one); locs.forEach(function (l) { l.classList.add('on'); }); }
   var fills = bar.querySelectorAll('i'), cur = '';
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   v.muted = true;
   function tick() {
+    if (!HXS.length) { fills[0].style.transform = 'scaleX(' + (v.duration ? v.currentTime / v.duration : 0) + ')'; root.__raf = requestAnimationFrame(tick); return; }
     var t = v.currentTime % acc;
     for (var i = 0; i < st.length; i++) { var p = Math.max(0, Math.min(1, (t - st[i][0]) / st[i][1])); fills[i].style.transform = 'scaleX(' + p + ')'; if (t >= st[i][0] && t < st[i][0] + st[i][1] && cur !== st[i][2]) { cur = st[i][2]; locs.forEach(function (l) { l.classList.toggle('on', l.getAttribute('data-loc') === cur); }); } }
     root.__raf = requestAnimationFrame(tick);
@@ -92,4 +95,4 @@ function hxInit(root) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
   setTimeout(go, 1800);
 }
-hxInit(document.querySelector("[data-hx]"));</script></body></html>
+hxInit(document.querySelector("[data-hx]"), null);</script></body></html>
