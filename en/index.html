@@ -404,7 +404,7 @@ class Component extends DCLogic {
       if (L < '2027-01-08 07:00' && !off) {
         const hero = document.querySelector('.pg .hero');
         const show = () => { if (this.holT) { clearTimeout(this.holT); this.holT = 0; removeEventListener('scroll', this.holS); hol.hidden = false; } };
-        this.holS = () => { if (!hero || hero.getBoundingClientRect().bottom < innerHeight * 0.4) show(); };
+        this.holS = () => { if (scrollY > Math.max(400, (hero ? hero.offsetHeight : 700) * 0.6)) show(); };
         this.holT = setTimeout(show, 8000); addEventListener('scroll', this.holS, { passive: true });
       }
       const shut = () => { hol.hidden = true; try { sessionStorage.setItem('pgHol', '1'); } catch (e) {} };
