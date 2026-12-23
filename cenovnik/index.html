@@ -267,7 +267,7 @@ function initBot(root) {
   const EN = (document.documentElement.lang || '').startsWith('en');
   const T = EN ? {
     open: 'Ask Planet', title: 'Ask Planet', sub: 'Answers from club info, 24/7', close: 'Close',
-    hi: 'Hi! Ask me about prices, the class schedule or opening hours. I can also book you a trial session.',
+    hi: '{g}, how can I help you? I can answer questions about prices, the class schedule and opening hours, and book you a trial session.',
     ph: 'Type a question…', send: 'Send',
     chips: ['How much is a month?', 'Are you open at night?', 'What’s on tomorrow?', 'I want a trial session'],
     hours: 'Both clubs are open 24/7, every day. You can come at midnight too.',
@@ -288,10 +288,10 @@ function initBot(root) {
     note: 'Demo: answers come only from the info on this site.', ask: { vodjen: 'Guided training', personalni: 'Personal training' }, ptCall: 'To pick a trainer and time, call the club:', chat: 'Ask Planet'
   } : {
     open: 'Pitaj Planet', title: 'Pitaj Planet', sub: 'Odgovara iz podataka kluba, 00-24', close: 'Zatvori',
-    hi: 'Zdravo! Pitaj me za cene, raspored ili radno vreme. Mogu i da te prijavim za probni trening.',
-    ph: 'Napiši pitanje…', send: 'Pošalji',
+    hi: '{g}, kako mogu da Vam pomognem? Odgovaram na pitanja o cenama, rasporedu i radnom vremenu, a mogu i da Vas prijavim za probni trening.',
+    ph: 'Napišite pitanje…', send: 'Pošalji',
     chips: ['Koliko košta mesec?', 'Da li radite noću?', 'Šta ima sutra?', 'Želim probni trening'],
-    hours: 'Oba kluba rade 00-24, svaki dan. Možeš da dođeš i u ponoć.',
+    hours: 'Oba kluba rade 00-24, svaki dan. Možete doći i u ponoć.',
     price: 'Mesečna članarina je 3.990 dinara i važi u oba kluba. Grupni treninzi i parking su uračunati. Duže: 3 meseca 10.790, 6 meseci 20.190, 12 meseci 37.990.',
     day: 'Bez članarine: jedan dan 700, 7 dana 3.000, 12 dana 3.590 dinara.',
     disc: 'Studenti, vojska i policija plaćaju 2.990 mesečno. Porodični paket, od 3 člana, je 2.990 po članu.',
@@ -300,13 +300,13 @@ function initBot(root) {
     where: 'Karaburma: Višnjička 49a, preko puta TC BIG Fashion, 069 53 53 553. Borča: Zrenjaninski put 128S, 069 35 35 553.',
     park: 'Parking je besplatan ispred oba kluba, a na Karaburmi ima preko 100 mesta.',
     phone: 'Karaburma 069 53 53 553, Borča 069 35 35 553. Oba se javljaju 00-24.',
-    trial: 'Super! Koji klub ti je bliži?', trialGo: 'Otvorio sam ti formu za {c}. Ostavi ime i broj, a klub te zove.',
-    pick: 'Koji klub? Karaburma ili Borča?', none: 'Tog dana nema grupnih treninga.',
+    trial: 'Rado. Koji klub Vam je bliži?', trialGo: 'Otvorio sam Vam formu za {c}. Ostavite ime i broj telefona, a klub će Vas pozvati.',
+    pick: 'Koji klub Vas zanima, Karaburma ili Borča?', none: 'Tog dana nema grupnih treninga.',
     cls: '{n}, {c}: ', clsNo: '{n} ne nalazim na Karaburmi ni u Borči.', on: '', at: 'u',
     sched: '{d}, {c}: ', today: 'Danas', tomorrow: 'Sutra',
-    unk: 'To nemam u podacima kluba, pa ne bih da nagađam. Najbrže ćeš saznati ako pozoveš Karaburmu na 069 53 53 553 ili Borču na 069 35 35 553.',
+    unk: 'Nažalost, tu informaciju nemam, pa ne bih da nagađam. Najbrže ćete saznati ako pozovete Karaburmu na 069 53 53 553 ili Borču na 069 35 35 553.',
     more: 'Ceo cenovnik', moreSched: 'Ceo raspored', days: ['pon', 'uto', 'sre', 'čet', 'pet', 'sub', 'ned'],
-    note: 'Prototip: odgovara samo iz podataka sa ovog sajta.', ask: { vodjen: 'Vođeni trening', personalni: 'Personalni trening' }, ptCall: 'Za izbor trenera i termina pozovi klub:', chat: 'Pitaj Planet'
+    note: 'Prototip: odgovara samo iz podataka sa ovog sajta.', ask: { vodjen: 'Vođeni trening', personalni: 'Personalni trening' }, ptCall: 'Za izbor trenera i termina pozovite klub:', chat: 'Pitaj Planet'
   };
   const TR = (x) => EN ? ({ 'Boks i kikboks': 'Boxing and kickboxing', 'Boks': 'Boxing', 'Kikboks': 'Kickboxing', 'Funkcionalni pilates': 'Functional pilates' })[x] || x : x;
   const SCH = /cenovnik\/?$/.test(location.pathname) ? '../#raspored' : '#raspored';
@@ -357,7 +357,8 @@ function initBot(root) {
   };
   const ask = (q) => { q = q.trim(); if (!q) return; say(q, 'u'); chips.hidden = true; setTimeout(() => answer(q), 300); };
   T.chips.forEach((c) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => ask(c); chips.appendChild(b); });
-  say(T.hi);
+  const hr = new Date().getHours(), G = EN ? (hr >= 5 && hr < 12 ? 'Good morning' : hr < 18 && hr >= 12 ? 'Good afternoon' : 'Good evening') : (hr >= 5 && hr < 11 ? 'Dobro jutro' : hr >= 11 && hr < 18 ? 'Dobar dan' : 'Dobro veče');
+  say(T.hi.replace('{g}', G));
   const setOpen = (o) => { P.hidden = !o; L.setAttribute('aria-expanded', o ? 'true' : 'false'); root.classList.toggle('on', o); if (o) setTimeout(() => I.focus(), 50); };
   L.onclick = () => setOpen(P.hidden); $('.bot-x').onclick = () => { setOpen(false); L.focus(); };
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !P.hidden) { setOpen(false); L.focus(); } });
